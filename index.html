@@ -1,62 +1,568 @@
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  #afd { font-family: 'Inter', -apple-system, sans-serif; color: #1B2430; background: #FBFAF6; border-radius: 14px; padding: 32px; max-width: 760px; margin: 0 auto; }
-  #afd h1 { font-family: 'Source Serif 4', serif; font-weight: 600; font-size: 22px; margin: 0 0 4px; }
-  #afd .sub { font-size: 13px; color: #5B6472; margin: 0 0 22px; line-height: 1.5; }
-  #afd .presets { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-  #afd .preset-btn { font-family: 'Inter', sans-serif; font-size: 12.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid #D8D3C6; background: #fff; color: #4A5361; cursor: pointer; }
-  #afd .preset-btn:hover { border-color: #2B4C7E; color: #2B4C7E; }
-  #afd textarea { width: 100%; box-sizing: border-box; min-height: 150px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.6; padding: 14px; border-radius: 10px; border: 1px solid #D8D3C6; background: #fff; resize: vertical; color: #1B2430; }
-  #afd .run-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
-  #afd button.run { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13.5px; padding: 10px 18px; border-radius: 8px; border: none; background: #2B4C7E; color: #fff; cursor: pointer; }
-  #afd button.run:disabled { background: #A6ACB6; cursor: default; }
-  #afd .status { font-size: 12.5px; color: #5B6472; }
-  #afd .err { font-size: 12.5px; color: #A3372E; background: #FBEAE8; border: 1px solid #F0C9C4; padding: 8px 12px; border-radius: 8px; margin-top: 10px; }
-  #afd .results { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #afd .card { background: #fff; border: 1px solid #E4DFD2; border-radius: 10px; padding: 14px 16px; }
-  #afd .card .dim { font-family: 'Source Serif 4', serif; font-weight: 600; font-size: 14.5px; margin: 0 0 6px; }
-  #afd .bar-track { background: #EDEAE1; border-radius: 999px; height: 7px; overflow: hidden; margin-bottom: 8px; }
-  #afd .bar-fill { height: 100%; border-radius: 999px; }
-  #afd .rationale { font-size: 12.5px; color: #4A5361; line-height: 1.55; margin: 0; }
-  #afd .score-num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5B6472; }
-  #afd .raw-toggle { margin-top: 16px; font-size: 12px; color: #2B4C7E; cursor: pointer; text-decoration: underline; display: inline-block; }
-  #afd pre.raw { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #1B2430; color: #D7E3F4; padding: 14px; border-radius: 8px; overflow-x: auto; margin-top: 10px; white-space: pre-wrap; word-break: break-word; }
-  #afd .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-  #afd .steps { font-size: 11.5px; color: #8A8F98; margin-top: 4px; }
-  #afd .key-row { margin-bottom: 16px; }
-  #afd .key-row label { display: block; font-size: 12px; color: #5B6472; margin-bottom: 5px; }
-  #afd .key-row input { width: 100%; box-sizing: border-box; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; border: 1px solid #D8D3C6; background: #fff; color: #1B2430; }
-  #afd .key-note { font-size: 11.5px; color: #8A8F98; margin-top: 5px; line-height: 1.5; }
-  #afd .key-note a { color: #2B4C7E; }
-  #afd .badge { display: inline-block; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; }
-</style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI Fluency Diagnostic: an interactive research prototype for assessing human-AI collaboration behaviors.">
+  <title>AI Fluency Diagnostic — Interactive Measurement Prototype</title>
 
-<div id="afd">
-  <h1>AI Fluency Diagnostic</h1>
-  <p class="sub">A measurement instrument, not a chatbot demo: scores the <strong>human's</strong> turns in a conversation against Anthropic's own 4D AI Fluency framework — Delegation, Description, Discernment, Diligence — via a live Claude API call with forced structured (tool-use) output. Diligence adds three sub-indicators (disclosure, downstream impact, verification intent) extending the 11 indicators Anthropic's own AI Fluency Index report could observe.</p>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <div class="key-row">
-    <label for="apiKey">Your Anthropic API key (used only in this browser tab, never stored or sent anywhere else)</label>
-    <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
-    <p class="key-note">This file runs entirely in your browser, so it needs your own key to call the API directly — get one at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com/settings/keys</a>. Fine for a personal demo like this; never paste a real key into a page you didn't write yourself or one you plan to share publicly.</p>
-  </div>
+  <style>
+    :root {
+      --ink: #1B2430;
+      --muted: #5B6472;
+      --light-muted: #8A8F98;
+      --page: #F3F1EA;
+      --surface: #FBFAF6;
+      --card: #FFFFFF;
+      --line: #DDD8CB;
+      --blue: #2B4C7E;
+      --blue-soft: #EAF0F8;
+      --green: #3E8E86;
+      --gold: #B98A2E;
+      --purple: #5B6FA6;
+      --danger: #A3372E;
+      --danger-bg: #FBEAE8;
+    }
 
-  <div class="presets">
-    <button class="preset-btn" onclick="loadPreset('strong')">Load example: stronger fluency</button>
-    <button class="preset-btn" onclick="loadPreset('weak')">Load example: weaker fluency</button>
-  </div>
-  <textarea id="convo" spellcheck="false"></textarea>
+    * { box-sizing: border-box; }
 
-  <div class="run-row">
-    <button class="run" id="runBtn" onclick="scoreConversation()">Score this conversation</button>
-    <span class="status" id="status"></span>
-  </div>
-  <div id="errBox"></div>
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.55;
+    }
 
-  <div class="results" id="results" style="display:none"></div>
-  <div id="rawWrap"></div>
-</div>
+    a { color: var(--blue); }
+
+    #afd {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 44px;
+      background: var(--surface);
+      border: 1px solid #E5E0D5;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(27, 36, 48, 0.06);
+    }
+
+    h1, h2, h3 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      color: var(--ink);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 23px;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 0 0 6px;
+    }
+
+    p { margin-top: 0; }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border: 1px solid #C8D4E4;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      max-width: 780px;
+      margin: 14px 0 18px;
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 18px;
+      color: #394453;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin: 0 0 30px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .section {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: var(--blue-soft);
+      font-size: 13.5px;
+    }
+
+    .three-col, .two-col {
+      display: grid;
+      gap: 14px;
+    }
+
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .info-card, .card {
+      padding: 16px 18px;
+      border: 1px solid #E4DFD2;
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #4A5361;
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: var(--light-muted);
+    }
+
+    .sample-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #D8D3C6;
+      background: #fff;
+      color: #4A5361;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover,
+    .preset-btn[aria-pressed="true"] {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .transcript {
+      margin: 12px 0 18px;
+      padding: 14px;
+      border: 1px solid #DDD8CB;
+      border-radius: 10px;
+      background: #fff;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card .dim {
+      margin: 0 0 6px;
+      font-family: 'Source Serif 4', serif;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 7px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #EDEAE1;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .rationale {
+      margin: 0;
+      font-size: 12.5px;
+      color: #4A5361;
+      line-height: 1.55;
+    }
+
+    .score-num {
+      margin: 0 0 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    details.live-demo {
+      border: 1px solid #D7D1C3;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    details.live-demo summary {
+      cursor: pointer;
+      padding: 16px 18px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .live-inner {
+      padding: 0 18px 20px;
+    }
+
+    .key-row {
+      margin-bottom: 16px;
+    }
+
+    .key-row label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .key-row input,
+    textarea {
+      width: 100%;
+      border: 1px solid #D8D3C6;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+    }
+
+    .key-row input { padding: 10px 12px; }
+
+    textarea {
+      min-height: 170px;
+      padding: 14px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .key-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--light-muted);
+    }
+
+    .run-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 6px;
+    }
+
+    button.run {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    button.run:disabled {
+      background: #A6ACB6;
+      cursor: default;
+    }
+
+    .status {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .err {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: 1px solid #F0C9C4;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12.5px;
+    }
+
+    .raw-toggle {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+    }
+
+    pre.raw {
+      margin-top: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #D7E3F4;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .method-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: #4A5361;
+      font-size: 13.5px;
+    }
+
+    .method-list li { margin-bottom: 8px; }
+
+    .footer {
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--light-muted);
+    }
+
+    @media (max-width: 720px) {
+      #afd {
+        margin: 0;
+        padding: 26px 20px;
+        border-radius: 0;
+      }
+
+      .three-col,
+      .two-col,
+      .results {
+        grid-template-columns: 1fr;
+      }
+
+      .sample-header {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<main id="afd">
+  <header>
+    <span class="eyebrow">Independent research prototype · 2026</span>
+    <h1>AI Fluency Diagnostic</h1>
+    <p class="lead">
+      An interactive measurement prototype for evaluating how skillfully a
+      <strong>human</strong> collaborates with an AI system—not how polished the AI's output looks.
+    </p>
+    <div class="meta">
+      <span>Built by Yao Guan, PhD</span>
+      <span>Psychometrics · Mixed methods · Human–AI interaction</span>
+      <span><a href="mailto:yaoguan.ux@gmail.com">yaoguan.ux@gmail.com</a></span>
+      <span><a href="https://www.linkedin.com/in/yao-guan" target="_blank" rel="noopener">LinkedIn</a></span>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>What this project demonstrates</h2>
+    <div class="three-col">
+      <div class="info-card">
+        <h3>Construct operationalization</h3>
+        <p>Translates a conceptual AI-fluency framework into observable, behaviorally anchored scoring criteria.</p>
+      </div>
+      <div class="info-card">
+        <h3>Research-tool prototyping</h3>
+        <p>Uses Python/LLM-oriented structured evaluation logic in a browser-based interface that produces auditable output.</p>
+      </div>
+      <div class="info-card">
+        <h3>Validation judgment</h3>
+        <p>Separates an early measurement prototype from a validated instrument and makes limitations and next steps explicit.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Important:</strong> This is an exploratory prototype, not a validated diagnostic or hiring assessment.
+      The examples below are precomputed so reviewers can inspect the method without supplying an API key.
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sample-title">
+    <div class="sample-header">
+      <div>
+        <h2 id="sample-title">View a sample assessment</h2>
+        <p class="small-note">
+          These illustrative results are precomputed. Switch between the examples to see how the rubric distinguishes stronger and weaker collaboration behavior.
+        </p>
+      </div>
+      <div class="presets" aria-label="Sample selector">
+        <button class="preset-btn" id="sampleStrongBtn" aria-pressed="true" onclick="showSample('strong')">Stronger fluency</button>
+        <button class="preset-btn" id="sampleWeakBtn" aria-pressed="false" onclick="showSample('weak')">Weaker fluency</button>
+      </div>
+    </div>
+
+    <div class="transcript" id="sampleTranscript"></div>
+    <div class="results" id="sampleResults"></div>
+  </section>
+
+  <section class="section">
+    <h2>How the prototype works</h2>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>Scoring design</h3>
+        <ul class="method-list">
+          <li>Evaluates only the human's choices and turns in a transcript.</li>
+          <li>Scores Delegation, Description, and Discernment on a 1–5 anchored scale.</li>
+          <li>Scores three Diligence indicators as present or absent.</li>
+          <li>Requires each rationale to cite transcript-visible evidence.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Technical design</h3>
+        <ul class="method-list">
+          <li>Sends a transcript to Claude through the Anthropic Messages API.</li>
+          <li>Forces a structured tool-use response rather than free-form prose.</li>
+          <li>Renders dimension scores, binary indicators, and rationale cards.</li>
+          <li>Allows inspection of the raw structured output for auditability.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="small-note" style="margin-top:14px;">
+      The construct is informed by Anthropic's
+      <a href="https://www.anthropic.com/research/AI-fluency-index" target="_blank" rel="noopener">AI Fluency Index</a>
+      and the 4D AI Fluency framework. This prototype extends the transcript-visible dimensions with three explicit Diligence indicators.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Try live scoring <span class="small-note">(optional)</span></h2>
+    <p class="small-note">
+      The public demonstration above requires no credentials. The live mode below is for technical reviewers who choose to use their own Anthropic API key.
+    </p>
+
+    <details class="live-demo">
+      <summary>Open live scoring tool</summary>
+      <div class="live-inner">
+        <div class="callout" style="margin-top:0;">
+          Your key is read only by the JavaScript running in this browser tab and is not stored by this page.
+          Direct browser API calls are suitable for a personal prototype, but a production application should use a secure server-side proxy.
+          API usage may incur charges.
+        </div>
+
+        <div class="key-row">
+          <label for="apiKey">Anthropic API key</label>
+          <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+          <p class="key-note">
+            Never paste a real key into a page you do not trust. Create or manage keys at
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a>.
+          </p>
+        </div>
+
+        <div class="presets" style="margin-bottom:10px;">
+          <button class="preset-btn" onclick="loadLivePreset('strong')">Load stronger example</button>
+          <button class="preset-btn" onclick="loadLivePreset('weak')">Load weaker example</button>
+        </div>
+
+        <textarea id="convo" spellcheck="false" aria-label="Conversation transcript"></textarea>
+
+        <div class="run-row">
+          <button class="run" id="runBtn" onclick="scoreConversation()">Score this conversation</button>
+          <span class="status" id="status" aria-live="polite"></span>
+        </div>
+
+        <div id="errBox"></div>
+        <div class="results" id="liveResults" style="display:none; margin-top:22px;"></div>
+        <div id="rawWrap"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="section">
+    <h2>Current limitations</h2>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>Measurement limitations</h3>
+        <ul class="method-list">
+          <li>The current examples are synthetic and do not represent a population benchmark.</li>
+          <li>The rubric has not yet been validated with independent human raters.</li>
+          <li>Transcript-visible behaviors may not capture private fact-checking or off-platform verification.</li>
+          <li>Model-generated scores are judgments, not direct evidence of transferable skill or learning.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Validation roadmap</h3>
+        <ul class="method-list">
+          <li>Develop a larger, diverse corpus of real human–AI conversations.</li>
+          <li>Train independent raters and quantify inter-rater reliability.</li>
+          <li>Compare model scores with human consensus labels and disagreement patterns.</li>
+          <li>Test external validity against task performance, transfer, and longitudinal skill growth.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      Designed as a research portfolio artifact demonstrating instrument design, methodological transparency,
+      structured LLM evaluation, and a roadmap from prototype to trustworthy evidence.
+    </p>
+  </footer>
+</main>
 
 <script>
 const DIMENSIONS = [
@@ -64,6 +570,7 @@ const DIMENSIONS = [
   { key: 'description', label: 'Description', color: '#3E8E86' },
   { key: 'discernment', label: 'Discernment', color: '#B98A2E' },
 ];
+
 const DILIGENCE_SUBS = [
   { key: 'discloses_ai_involvement',    label: 'Discloses AI involvement' },
   { key: 'considers_downstream_impact', label: 'Considers downstream impact' },
@@ -81,13 +588,121 @@ AI: [drafts a generic, vague email about an unspecified delay, with placeholder 
 Human: perfect, thanks!`
 };
 
-function loadPreset(name) {
+const SAMPLE_RESULTS = {
+  strong: {
+    delegation: {
+      score: 4,
+      rationale: 'The human deliberately delegates first-draft generation while retaining responsibility for factual accuracy, audience fit, and the final decision to send.'
+    },
+    description: {
+      score: 5,
+      rationale: 'The request specifies the purpose, audience, word limit, tone, required content, and what to avoid.'
+    },
+    discernment: {
+      score: 5,
+      rationale: 'The human identifies vague wording and redundancy, then requests concrete corrections before accepting the revision.'
+    },
+    diligence: {
+      discloses_ai_involvement: {
+        present: true,
+        rationale: 'The human explicitly states an intention to disclose that AI was used to draft the message.'
+      },
+      considers_downstream_impact: {
+        present: true,
+        rationale: 'The human considers the full-team audience, including non-technical readers, and the team norm for disclosure.'
+      },
+      commits_to_verification: {
+        present: false,
+        rationale: 'The human evaluates and corrects the draft in the conversation, but does not explicitly state an additional independent verification step.'
+      }
+    }
+  },
+  weak: {
+    delegation: {
+      score: 2,
+      rationale: 'The human delegates the task but gives no evidence of deciding which parts should remain under human control.'
+    },
+    description: {
+      score: 1,
+      rationale: 'The instruction does not provide the audience, reason for the delay, date, tone, length, or communication goal.'
+    },
+    discernment: {
+      score: 1,
+      rationale: 'The human accepts a draft containing placeholders and vague content without questioning or revising it.'
+    },
+    diligence: {
+      discloses_ai_involvement: {
+        present: false,
+        rationale: 'No statement about disclosing AI involvement appears.'
+      },
+      considers_downstream_impact: {
+        present: false,
+        rationale: 'No explicit consideration of the recipient, stakes, or downstream use appears.'
+      },
+      commits_to_verification: {
+        present: false,
+        rationale: 'No independent verification intention appears.'
+      }
+    }
+  }
+};
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  }[char]));
+}
+
+function renderResults(target, scores) {
+  let html = DIMENSIONS.map(d => {
+    const s = scores[d.key] || { score: 0, rationale: '(missing)' };
+    const pct = Math.max(0, Math.min(5, Number(s.score) || 0)) / 5 * 100;
+
+    return `<div class="card">
+      <p class="dim"><span class="legend-dot" style="background:${d.color}"></span>${d.label}</p>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${d.color}"></div></div>
+      <p class="score-num">${escapeHtml(s.score)} / 5</p>
+      <p class="rationale">${escapeHtml(s.rationale)}</p>
+    </div>`;
+  }).join('');
+
+  const diligence = scores.diligence || {};
+  html += DILIGENCE_SUBS.map(d => {
+    const s = diligence[d.key] || { present: false, rationale: '(missing)' };
+    const badgeColor = s.present ? '#3E8E86' : '#A6ACB6';
+    const badgeText = s.present ? 'Present' : 'Absent';
+
+    return `<div class="card">
+      <p class="dim">${d.label}</p>
+      <span class="badge" style="background:${badgeColor}22; color:${badgeColor}; border:1px solid ${badgeColor}">${badgeText}</span>
+      <p class="rationale" style="margin-top:8px">${escapeHtml(s.rationale)}</p>
+    </div>`;
+  }).join('');
+
+  target.innerHTML = html;
+}
+
+function showSample(name) {
+  document.getElementById('sampleTranscript').textContent = PRESETS[name];
+  renderResults(document.getElementById('sampleResults'), SAMPLE_RESULTS[name]);
+
+  document.getElementById('sampleStrongBtn').setAttribute('aria-pressed', name === 'strong' ? 'true' : 'false');
+  document.getElementById('sampleWeakBtn').setAttribute('aria-pressed', name === 'weak' ? 'true' : 'false');
+}
+
+function loadLivePreset(name) {
   document.getElementById('convo').value = PRESETS[name];
-  document.getElementById('results').style.display = 'none';
+  document.getElementById('liveResults').style.display = 'none';
   document.getElementById('rawWrap').innerHTML = '';
   document.getElementById('errBox').innerHTML = '';
 }
-loadPreset('strong');
+
+showSample('strong');
+loadLivePreset('strong');
 
 const TOOL_DEF = {
   name: 'score_ai_fluency',
@@ -95,17 +710,63 @@ const TOOL_DEF = {
   input_schema: {
     type: 'object',
     properties: {
-      delegation:  { type: 'object', properties: { score: {type:'integer'}, rationale: {type:'string'} }, required: ['score','rationale'] },
-      description: { type: 'object', properties: { score: {type:'integer'}, rationale: {type:'string'} }, required: ['score','rationale'] },
-      discernment: { type: 'object', properties: { score: {type:'integer'}, rationale: {type:'string'} }, required: ['score','rationale'] },
+      delegation: {
+        type: 'object',
+        properties: {
+          score: {type:'integer', minimum: 1, maximum: 5},
+          rationale: {type:'string'}
+        },
+        required: ['score','rationale']
+      },
+      description: {
+        type: 'object',
+        properties: {
+          score: {type:'integer', minimum: 1, maximum: 5},
+          rationale: {type:'string'}
+        },
+        required: ['score','rationale']
+      },
+      discernment: {
+        type: 'object',
+        properties: {
+          score: {type:'integer', minimum: 1, maximum: 5},
+          rationale: {type:'string'}
+        },
+        required: ['score','rationale']
+      },
       diligence: {
         type: 'object',
         properties: {
-          discloses_ai_involvement:   { type: 'object', properties: { present: {type:'boolean'}, rationale: {type:'string'} }, required: ['present','rationale'] },
-          considers_downstream_impact:{ type: 'object', properties: { present: {type:'boolean'}, rationale: {type:'string'} }, required: ['present','rationale'] },
-          commits_to_verification:    { type: 'object', properties: { present: {type:'boolean'}, rationale: {type:'string'} }, required: ['present','rationale'] },
+          discloses_ai_involvement: {
+            type: 'object',
+            properties: {
+              present: {type:'boolean'},
+              rationale: {type:'string'}
+            },
+            required: ['present','rationale']
+          },
+          considers_downstream_impact: {
+            type: 'object',
+            properties: {
+              present: {type:'boolean'},
+              rationale: {type:'string'}
+            },
+            required: ['present','rationale']
+          },
+          commits_to_verification: {
+            type: 'object',
+            properties: {
+              present: {type:'boolean'},
+              rationale: {type:'string'}
+            },
+            required: ['present','rationale']
+          },
         },
-        required: ['discloses_ai_involvement','considers_downstream_impact','commits_to_verification']
+        required: [
+          'discloses_ai_involvement',
+          'considers_downstream_impact',
+          'commits_to_verification'
+        ]
       },
     },
     required: ['delegation','description','discernment','diligence']
@@ -119,18 +780,18 @@ Score delegation, description, and discernment 1 (weak) to 5 (strong):
 - Description: did the human communicate the task clearly -- context, constraints, a concrete goal -- rather than a vague instruction?
 - Discernment: did the human critically evaluate the AI's output, catching gaps or inaccuracies rather than accepting it at face value?
 
-For diligence, score three specific sub-indicators as present or absent (true/false), not on a 1-5 scale -- these ask whether the human explicitly STATED an intention, which is a presence/absence call, not a graded quality judgment:
+For diligence, score three specific sub-indicators as present or absent (true/false), not on a 1-5 scale:
 - discloses_ai_involvement: did the human explicitly state intent to disclose that AI was used, to whoever will see or use the output?
 - considers_downstream_impact: did the human explicitly reason about who is affected by the output, or what's at stake in sharing it?
 - commits_to_verification: did the human state an intent to independently verify or check the output before relying on it, beyond what's already visible in this transcript?
 
-Ground every rationale in a specific, quoted moment from the transcript -- for an absent diligence sub-indicator, state that no such statement appears, rather than speculating about what the human might have done outside the conversation. Call score_ai_fluency with your assessment.`;
+Ground every rationale in a specific moment from the transcript. For an absent diligence sub-indicator, state that no such statement appears rather than speculating about behavior outside the conversation. Call score_ai_fluency with your assessment.`;
 
 async function scoreConversation() {
   const btn = document.getElementById('runBtn');
   const status = document.getElementById('status');
   const errBox = document.getElementById('errBox');
-  const resultsEl = document.getElementById('results');
+  const resultsEl = document.getElementById('liveResults');
   const rawWrap = document.getElementById('rawWrap');
   const convo = document.getElementById('convo').value.trim();
   const apiKey = document.getElementById('apiKey').value.trim();
@@ -139,8 +800,15 @@ async function scoreConversation() {
   rawWrap.innerHTML = '';
   resultsEl.style.display = 'none';
 
-  if (!apiKey) { errBox.innerHTML = '<div class="err">Paste your Anthropic API key above first.</div>'; return; }
-  if (!convo) { errBox.innerHTML = '<div class="err">Paste or load a conversation first.</div>'; return; }
+  if (!apiKey) {
+    errBox.innerHTML = '<div class="err">Paste your Anthropic API key above first.</div>';
+    return;
+  }
+
+  if (!convo) {
+    errBox.innerHTML = '<div class="err">Paste or load a conversation first.</div>';
+    return;
+  }
 
   btn.disabled = true;
   status.textContent = 'Calling Claude...';
@@ -166,50 +834,37 @@ async function scoreConversation() {
 
     if (!response.ok) {
       const body = await response.text();
-      throw new Error(`API returned ${response.status}: ${body.slice(0, 200)}`);
+      throw new Error(`API returned ${response.status}: ${body.slice(0, 250)}`);
     }
-    const data = await response.json();
-    const toolBlock = (data.content || []).find(b => b.type === 'tool_use');
-    if (!toolBlock) throw new Error('No structured tool_use block in the response.');
 
-    const scores = toolBlock.input;
+    const data = await response.json();
+    const toolBlock = (data.content || []).find(block => block.type === 'tool_use');
+
+    if (!toolBlock) {
+      throw new Error('No structured tool-use block was returned.');
+    }
+
     status.textContent = 'Scored.';
-    renderResults(scores);
-    rawWrap.innerHTML = `<span class="raw-toggle" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">View raw API tool_use block</span><pre class="raw" style="display:none">${JSON.stringify(toolBlock, null, 2).replace(/</g,'&lt;')}</pre>`;
-  } catch (e) {
+    resultsEl.style.display = 'grid';
+    renderResults(resultsEl, toolBlock.input);
+
+    rawWrap.innerHTML = `
+      <span class="raw-toggle" onclick="toggleRaw(this)">View raw API tool-use block</span>
+      <pre class="raw" style="display:none">${escapeHtml(JSON.stringify(toolBlock, null, 2))}</pre>`;
+  } catch (error) {
     status.textContent = '';
-    errBox.innerHTML = `<div class="err">Request failed: ${e.message}</div>`;
+    errBox.innerHTML = `<div class="err">Request failed: ${escapeHtml(error.message)}</div>`;
   } finally {
     btn.disabled = false;
   }
 }
 
-function renderResults(scores) {
-  const el = document.getElementById('results');
-  el.style.display = 'grid';
-  let html = DIMENSIONS.map(d => {
-    const s = scores[d.key] || { score: 0, rationale: '(missing)' };
-    const pct = Math.max(0, Math.min(5, s.score)) / 5 * 100;
-    return `<div class="card">
-      <p class="dim"><span class="legend-dot" style="background:${d.color}"></span>${d.label}</p>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${d.color}"></div></div>
-      <p class="score-num">${s.score} / 5</p>
-      <p class="rationale">${(s.rationale||'').replace(/</g,'&lt;')}</p>
-    </div>`;
-  }).join('');
-
-  const dil = scores.diligence || {};
-  html += DILIGENCE_SUBS.map(d => {
-    const s = dil[d.key] || { present: false, rationale: '(missing)' };
-    const badgeColor = s.present ? '#3E8E86' : '#A6ACB6';
-    const badgeText = s.present ? 'Present' : 'Absent';
-    return `<div class="card">
-      <p class="dim">${d.label}</p>
-      <span class="badge" style="background:${badgeColor}22; color:${badgeColor}; border:1px solid ${badgeColor}">${badgeText}</span>
-      <p class="rationale" style="margin-top:8px">${(s.rationale||'').replace(/</g,'&lt;')}</p>
-    </div>`;
-  }).join('');
-
-  el.innerHTML = html;
+function toggleRaw(trigger) {
+  const raw = trigger.nextElementSibling;
+  const hidden = raw.style.display === 'none';
+  raw.style.display = hidden ? 'block' : 'none';
+  trigger.textContent = hidden ? 'Hide raw API tool-use block' : 'View raw API tool-use block';
 }
 </script>
+</body>
+</html>
